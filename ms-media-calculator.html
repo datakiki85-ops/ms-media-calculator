@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MS Media Calculator</title>
+  <style>
+    body{font-family:Arial,sans-serif;background:#f4f8f1;margin:0;color:#243322} .wrap{max-width:900px;margin:auto;padding:24px} .card{background:white;border-radius:16px;padding:20px;margin-bottom:16px;box-shadow:0 6px 18px rgba(0,0,0,.08)} h1{color:#2f6b3f} label{font-weight:700;display:block;margin-top:12px} input,select{width:100%;padding:12px;border:1px solid #ccd8c8;border-radius:10px;margin-top:6px;font-size:16px} button{background:#2f6b3f;color:white;border:0;border-radius:12px;padding:14px 18px;font-weight:700;font-size:16px;margin-top:16px;cursor:pointer} table{width:100%;border-collapse:collapse;margin-top:14px} th,td{border-bottom:1px solid #e3eadf;padding:10px;text-align:left} th{background:#eef6ea} .note{font-size:14px;color:#60705d}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:700px){.grid{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card">
+    <h1>MS Media Calculator</h1>
+    <p>Kalkulator sederhana untuk menghitung kebutuhan bahan media Murashige & Skoog (MS) berdasarkan volume media yang akan dibuat.</p>
+    <div class="grid">
+      <div><label>Volume media</label><input id="volume" type="number" value="1" step="0.1" min="0.01"></div>
+      <div><label>Satuan volume</label><select id="unit"><option value="L">Liter</option><option value="mL">mL</option></select></div>
+      <div><label>Kekuatan media MS</label><select id="strength"><option value="1">MS penuh (1×)</option><option value="0.5">½ MS</option><option value="0.25">¼ MS</option></select></div>
+      <div><label>Sukrosa (g/L)</label><input id="sucrose" type="number" value="30" step="0.1"></div>
+      <div><label>Agar (g/L)</label><input id="agar" type="number" value="8" step="0.1"></div>
+      <div><label>pH target</label><input id="ph" type="number" value="5.8" step="0.1"></div>
+    </div>
+    <button onclick="calculate()">Hitung kebutuhan bahan</button>
+  </div>
+
+  <div class="card">
+    <h2>Hasil Perhitungan</h2>
+    <table><thead><tr><th>Bahan</th><th>Kebutuhan</th><th>Keterangan</th></tr></thead><tbody id="result"></tbody></table>
+    <p class="note">Catatan: komposisi MS powder mengikuti dosis umum 4,43 g/L untuk MS basal medium. Sesuaikan dengan label produk yang digunakan di laboratorium.</p>
+  </div>
+
+  <div class="card">
+    <h2>Langkah Singkat Pembuatan Media</h2>
+    <ol>
+      <li>Masukkan ±70% aquades dari volume akhir.</li>
+      <li>Tambahkan MS powder, sukrosa, dan bahan tambahan lain jika diperlukan.</li>
+      <li>Aduk hingga larut, lalu atur pH pada kisaran target.</li>
+      <li>Tambahkan agar, lalu tambah aquades sampai volume akhir.</li>
+      <li>Panaskan hingga agar larut, masukkan ke botol kultur, lalu sterilisasi.</li>
+    </ol>
+  </div>
+</div>
+<script>
+function calculate(){
+  let volume=parseFloat(document.getElementById('volume').value)||0;
+  let unit=document.getElementById('unit').value;
+  let liters=unit==='mL'?volume/1000:volume;
+  let strength=parseFloat(document.getElementById('strength').value);
+  let sucrose=parseFloat(document.getElementById('sucrose').value)||0;
+  let agar=parseFloat(document.getElementById('agar').value)||0;
+  let ph=document.getElementById('ph').value;
+  let ms=4.43*strength*liters;
+  let rows=[
+    ['MS basal powder', ms.toFixed(3)+' g', strength+'× MS'],
+    ['Sukrosa', (sucrose*liters).toFixed(2)+' g', sucrose+' g/L'],
+    ['Agar', (agar*liters).toFixed(2)+' g', agar+' g/L'],
+    ['Aquades', (liters*1000).toFixed(0)+' mL', 'Volume akhir'],
+    ['pH media', ph, 'Atur sebelum sterilisasi']
+  ];
+  document.getElementById('result').innerHTML=rows.map(r=>`<tr><td>${r[0]}</td><td><b>${r[1]}</b></td><td>${r[2]}</td></tr>`).join('');
+}
+calculate();
+</script>
+</body>
+</html>
